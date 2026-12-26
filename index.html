@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For Cherooh</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Base reset & fallback typography */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #f8fafc;
+      background-color: #020617;
+      overflow-x: hidden;
+    }
+
+    .font-editorial {
+      font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+    }
+
+    /* Fixed full-screen background image */
+    #bgImageLayer {
+      position: fixed;
+      inset: -16px;
+      z-index: 0;
+      background-image: url("https://i.ibb.co/XZZtpYXF/IMG-20261225-140634-439.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    /* Dark frosted-glass overlay for crisp text contrast */
+    #bgOverlayLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(251, 207, 232, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(253, 230, 138, 0.12), transparent 48%),
+        rgba(2, 6, 23, 0.68);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      pointer-events: none;
+    }
+
+    /* Non-interactive flowing petals & sparkles canvas */
+    #petalsCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Frosted-glass card surface */
+    .glass-card {
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    /* Floating iPhone-style top music player */
+    #floatingPlayer {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      width: calc(100% - 24px);
+      max-width: 390px;
+      border-radius: 26px;
+      padding: 12px 14px;
+      background: rgba(15, 11, 24, 0.84);
+      backdrop-filter: blur(26px) saturate(1.4);
+      -webkit-backdrop-filter: blur(26px) saturate(1.4);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      pointer-events: auto;
+    }
+
+    /* Animated album artwork square */
+    .album-art {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+    }
+    .album-art.playing {
+      transform: scale(1.05);
+      box-shadow: 0 0 18px rgba(244, 114, 182, 0.45);
+    }
+
+    /* Animated equalizer bars */
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+    .eq-bars span {
+      width: 2.5px;
+      height: 4px;
+      border-radius: 999px;
+      background: #fde68a;
+      transition: height 0.2s ease;
+    }
+    .eq-bars.playing span:nth-child(1) { animation: eqBounce 0.72s ease-in-out infinite alternate; }
+    .eq-bars.playing span:nth-child(2) { animation: eqBounce 0.52s ease-in-out 0.18s infinite alternate; }
+    .eq-bars.playing span:nth-child(3) { animation: eqBounce 0.64s ease-in-out 0.32s infinite alternate; }
+    @keyframes eqBounce {
+      0% { height: 3px; }
+      100% { height: 12px; }
+    }
+
+    /* Custom iOS-style scrubber slider */
+    input[type="range"].ios-scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].ios-scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.45);
+    }
+    input[type="range"].ios-scrubber::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border: none;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Tab panels */
+    .tab-panel {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .tab-panel.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Fixed bottom navigation dock */
+    #bottomDock {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      width: calc(100% - 32px);
+      max-width: 390px;
+      padding: 6px;
+      border-radius: 9999px;
+      background: rgba(15, 11, 24, 0.86);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      pointer-events: auto;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: rgba(248, 250, 252, 0.76);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 10px 8px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .tab-btn:hover {
+      color: #ffffff;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #fde68a 0%, #f472b6 100%);
+      color: #0f172a;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(244, 114, 182, 0.35);
+    }
+
+    /* Hidden YouTube IFrame container */
+    #ytContainer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: -1;
+    }
+  </style>
+</head>
+<body class="relative min-h-screen antialiased selection:bg-rose-300/30 selection:text-white">
+  <!-- Fixed full-screen background image & frosted overlay -->
+  <div id="bgImageLayer"></div>
+  <div id="bgOverlayLayer"></div>
+
+  <!-- Non-interactive flowing petals & sparkles canvas -->
+  <canvas id="petalsCanvas"></canvas>
+
+  <!-- Hidden YouTube IFrame player & HTML5 Audio fallback -->
+  <div id="ytContainer"><div id="ytPlayer"></div></div>
+  <audio id="audioEl" preload="metadata"></audio>
+
+  <!-- Floating iPhone-Style Music Player (Fixed Top Center, Always Visible Controls) -->
+  <aside id="floatingPlayer" aria-label="Music Player">
+    <!-- Top Row: Album Art, Song Info, Equalizer, Shuffle & Repeat -->
+    <div class="flex items-center gap-3">
+      <div
+        id="albumArtBox"
+        class="album-art flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/20 shadow-md"
+        style="background: linear-gradient(135deg, #be185d 0%, #f472b6 50%, #fde68a 100%);"
+      >
+        <svg class="h-5 w-5 text-white drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
+        </svg>
+      </div>
+
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2">
+          <p id="trackTitle" class="truncate text-xs font-semibold text-white sm:text-[13px]">
+            Rewrite the Stars
+          </p>
+          <span id="eqBars" class="eq-bars shrink-0" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+        </div>
+        <p id="trackArtist" class="truncate text-[11px] font-medium text-white/65">
+          Anne-Marie &amp; James Arthur
+        </p>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-1">
+        <a
+          id="ytDirectLink"
+          href="https://youtu.be/pRfmrE0ToTo?si=XhJvVoEkWMloK1Zz"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Open on YouTube"
+          aria-label="Open current song on YouTube"
+          class="flex h-8 w-8 items-center justify-center rounded-full text-white/55 transition hover:bg-white/10 hover:text-rose-300 active:scale-90"
+        >
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </a>
+
+        <button
+          id="shuffleBtn"
+          type="button"
+          aria-label="Toggle shuffle"
+          class="flex h-8 w-8 items-center justify-center rounded-full text-white/55 transition hover:bg-white/10 hover:text-white active:scale-90"
+        >
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 3 21 3 21 8"></polyline>
+            <line x1="4" y1="20" x2="21" y2="3"></line>
+            <polyline points="21 16 21 21 16 21"></polyline>
+            <line x1="15" y1="15" x2="21" y2="21"></line>
+            <line x1="4" y1="4" x2="9" y2="9"></line>
+          </svg>
+        </button>
+
+        <button
+          id="repeatBtn"
+          type="button"
+          aria-label="Toggle repeat"
+          class="flex h-8 w-8 items-center justify-center rounded-full text-white/55 transition hover:bg-white/10 hover:text-white active:scale-90"
+        >
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 1 21 5 17 9"></polyline>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+            <polyline points="7 23 3 19 7 15"></polyline>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Middle Row: Scrubbable Progress Bar & Timestamps -->
+    <div class="mt-2.5 flex items-center gap-2">
+      <span id="timeElapsed" class="w-8 text-left text-[10px] font-medium tabular-nums text-white/60">0:00</span>
+      <input
+        id="progressScrubber"
+        type="range"
+        min="0"
+        max="217"
+        value="0"
+        step="1"
+        class="ios-scrubber flex-1"
+        aria-label="Song progress"
+      />
+      <span id="timeTotal" class="w-8 text-right text-[10px] font-medium tabular-nums text-white/60">3:37</span>
+    </div>
+
+    <!-- Bottom Row: Previous / Play-Pause / Next -->
+    <div class="mt-2 flex items-center justify-center gap-6">
+      <button
+        id="prevBtn"
+        type="button"
+        aria-label="Previous song"
+        class="flex h-8 w-8 items-center justify-center rounded-full text-white/90 transition hover:bg-white/10 active:scale-90"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+        </svg>
+      </button>
+
+      <button
+        id="playPauseBtn"
+        type="button"
+        aria-label="Play or pause"
+        class="flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-950 shadow-lg transition hover:scale-105 active:scale-95"
+      >
+        <svg id="playIcon" class="ml-0.5 h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+        <svg id="pauseIcon" class="hidden h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+        </svg>
+      </button>
+
+      <button
+        id="nextBtn"
+        type="button"
+        aria-label="Next song"
+        class="flex h-8 w-8 items-center justify-center rounded-full text-white/90 transition hover:bg-white/10 active:scale-90"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Container (generous pt-48 and pb-28 for floating UI) -->
+  <main class="relative z-10 mx-auto max-w-3xl px-4 pt-48 pb-28 sm:px-6">
+
+    <!-- =====================================
+         TAB 1: FOR YOU
+         ===================================== -->
+    <section id="tab-foryou" class="tab-panel active space-y-6">
+      <div class="glass-card rounded-3xl p-6 text-center sm:p-10">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-amber-200/90">
+          From Kibet • Just For You
+        </p>
+
+        <h1 class="font-editorial mt-3 text-4xl font-semibold leading-tight text-white sm:text-5xl">
+          Hey, <span class="italic text-amber-100">Cherooh</span>
+        </h1>
+
+        <p class="mx-auto mt-3 max-w-md text-sm font-light leading-relaxed text-white/85 sm:text-base">
+          Even from far away, talking to you is still the best part of my day. You always know how to make me smile 💞
+        </p>
+
+        <!-- Authentic Teen-Oriented Romantic Letter -->
+        <div class="mx-auto mt-7 max-w-2xl space-y-4 border-t border-white/15 pt-6 text-left text-sm font-light leading-[1.85] text-white/90 sm:text-[15px]">
+          <p class="font-editorial text-xl italic text-amber-100">Cherooh,</p>
+          <p>
+            First off, I genuinely regret not wishing you a Merry Christmas earlier—my bad for being late with that! I hope this little space makes up for it even a tiny bit.
+          </p>
+          <p>
+            Honestly, I'm just really glad we met online. You somehow turn even the most boring days into good ones—whether we're cracking random jokes or staying up way too late texting about everything and nothing.
+          </p>
+          <p>
+            Being far apart isn't always easy, but talking to you always feels effortless and real. Seeing your name pop up on my screen still makes me smile every single time. Thanks for being funny, genuine, and honestly just the best.
+          </p>
+          <p class="pt-2 font-editorial text-lg italic text-rose-200">
+            Always glad it's you,<br />Kibet 💞
+          </p>
+        </div>
+
+        <!-- Interactive Send a Flower Note Card -->
+        <div class="mt-8 rounded-2xl border border-white/15 bg-black/25 p-5 text-center">
+          <p id="sweetNoteText" class="font-editorial text-base italic leading-relaxed text-amber-100 sm:text-lg">
+            “Your random jokes always have me laughing at my phone like an idiot.”
+          </p>
+          <button
+            id="sendFlowerBtn"
+            type="button"
+            class="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-200 via-rose-200 to-rose-300 px-6 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-slate-950 shadow-lg transition hover:scale-105 active:scale-95"
+          >
+            Send a Flower 🌸
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         TAB 2: OUR MOMENTS
+         ===================================== -->
+    <section id="tab-moments" class="tab-panel space-y-6">
+      <div class="glass-card rounded-3xl p-6 sm:p-10">
+        <p class="text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-200/85">
+          Online Story
+        </p>
+        <h2 class="font-editorial mt-1 text-3xl font-semibold text-white">
+          Our Moments
+        </h2>
+        <p class="mt-1 text-xs text-white/70 sm:text-sm">
+          A few of my favorite things about talking to you.
+        </p>
+
+        <div id="timelineContainer" class="relative mt-7 space-y-5 border-l border-white/20 pl-6"></div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         TAB 3: MY FAV PICS
+         ===================================== -->
+    <section id="tab-gallery" class="tab-panel space-y-6">
+      <div class="glass-card rounded-3xl p-6 sm:p-10">
+        <p class="text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-200/85">
+          Favorites
+        </p>
+        <h2 class="font-editorial mt-1 text-3xl font-semibold text-white">
+          My Fav Pics
+        </h2>
+        <p class="mt-1 text-xs text-white/70 sm:text-sm">
+          Tap any photo to open it full-screen.
+        </p>
+
+        <div id="galleryGrid" class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Fixed Bottom Navigation Dock (z-index: 100) -->
+  <nav id="bottomDock" aria-label="Main Navigation">
+    <button type="button" class="tab-btn active" data-tab="tab-foryou">
+      For You
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab-moments">
+      Our Moments
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab-gallery">
+      My Fav Pics
+    </button>
+  </nav>
+
+  <!-- Full-Screen Lightbox Modal -->
+  <div id="lightbox" class="fixed inset-0 z-[120] hidden items-center justify-center bg-black/90 p-4 backdrop-blur-md">
+    <button
+      id="lightboxClose"
+      type="button"
+      aria-label="Close photo"
+      class="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-lg text-white transition hover:bg-white/25"
+    >
+      ✕
+    </button>
+    <div class="flex max-h-[90vh] max-w-2xl flex-col items-center gap-3">
+      <img
+        id="lightboxImg"
+        src=""
+        alt="Cherooh"
+        class="max-h-[75vh] w-auto rounded-2xl border border-white/20 object-contain shadow-2xl"
+      />
+      <p id="lightboxCaption" class="font-editorial text-lg italic text-white"></p>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       🎵 PLAYLIST CONFIGURATION
+       Paste a YouTube share URL (e.g. "https://youtu.be/...") OR a direct
+       .mp3 link into youtubeUrl / audioUrl for each song below.
+       When both are left empty, smooth simulated playback runs cleanly.
+       ===================================================================== */
+    const PLAYLIST = [
+      {
+        title: "Rewrite the Stars",
+        artist: "Anne-Marie & James Arthur",
+        gradient: "linear-gradient(135deg, #be185d 0%, #f472b6 50%, #fde68a 100%)",
+        duration: 218,
+        youtubeUrl: "https://youtu.be/pRfmrE0ToTo?si=XhJvVoEkWMloK1Zz",
+        audioUrl: ""
+      },
+      {
+        title: "I Need You",
+        artist: "Marc Anthony",
+        gradient: "linear-gradient(135deg, #31102f 0%, #9f1239 50%, #4f46e5 100%)",
+        duration: 229,
+        youtubeUrl: "https://youtu.be/jCenKodU3Qk?si=iC7huKA4ojgmzfR7",
+        audioUrl: ""
+      }
+    ];
+
+    /* =====================================================================
+       📸 GALLERY CONFIGURATION
+       Add more photos anytime using direct image URLs.
+       ===================================================================== */
+    const GALLERY = [
+      {
+        src: "https://i.ibb.co/XZZtpYXF/IMG-20261225-140634-439.jpg",
+        caption: "My favorite person 💞"
+      }
+    ];
+
+    /* Helper: Extract YouTube video ID from youtu.be, watch?v=, or shorts/ URLs */
+    function extractYouTubeId(url) {
+      if (!url || typeof url !== "string") return "";
+      const trimmed = url.trim();
+      const shortMatch = trimmed.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
+      if (shortMatch && shortMatch[1]) return shortMatch[1];
+      const watchMatch = trimmed.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+      if (watchMatch && watchMatch[1]) return watchMatch[1];
+      const shortsMatch = trimmed.match(/youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/);
+      if (shortsMatch && shortsMatch[1]) return shortsMatch[1];
+      return "";
+    }
+
+    /* YouTube IFrame API Global Callback */
+    let ytPlayer = null;
+    let ytApiReady = false;
+    let ytPendingVideoId = "";
+    let ytPendingAutoPlay = false;
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+      if (ytPendingVideoId) {
+        initOrLoadYouTube(ytPendingVideoId, ytPendingAutoPlay);
+      }
+    };
+
+    function initOrLoadYouTube(videoId, autoPlay) {
+      if (!videoId || !ytApiReady || typeof YT === "undefined" || !YT.Player) {
+        ytPendingVideoId = videoId;
+        ytPendingAutoPlay = autoPlay;
+        return;
+      }
+
+      if (!ytPlayer) {
+        ytPlayer = new YT.Player("ytPlayer", {
+          height: "1",
+          width: "1",
+          videoId: videoId,
+          playerVars: {
+            autoplay: autoPlay ? 1 : 0,
+            controls: 0,
+            playsinline: 1,
+            enablejsapi: 1,
+            rel: 0
+          },
+          events: {
+            onReady: function (event) {
+              if (autoPlay && event.target && typeof event.target.playVideo === "function") {
+                event.target.playVideo();
+              }
+            },
+            onStateChange: function (event) {
+              if (event.data === YT.PlayerState.ENDED && typeof window.__handleTrackEnd === "function") {
+                window.__handleTrackEnd();
+              }
+            }
+          }
+        });
+      } else {
+        if (autoPlay && typeof ytPlayer.loadVideoById === "function") {
+          ytPlayer.loadVideoById(videoId);
+        } else if (typeof ytPlayer.cueVideoById === "function") {
+          ytPlayer.cueVideoById(videoId);
+        }
+      }
+    }
+
+    // Load YouTube IFrame API script asynchronously
+    (function loadYouTubeApi() {
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      tag.async = true;
+      const firstScript = document.getElementsByTagName("script")[0];
+      if (firstScript && firstScript.parentNode) {
+        firstScript.parentNode.insertBefore(tag, firstScript);
+      } else {
+        document.head.appendChild(tag);
+      }
+    })();
+
+    document.addEventListener("DOMContentLoaded", function () {
+      /* =========================================
+         1. TAB NAVIGATION
+         ========================================= */
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+
+      function switchTab(targetId) {
+        tabButtons.forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === targetId);
+        });
+        tabPanels.forEach(function (panel) {
+          panel.classList.toggle("active", panel.id === targetId);
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      tabButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const target = btn.getAttribute("data-tab");
+          if (target) switchTab(target);
+        });
+      });
+
+      /* =========================================
+         2. FLOWING PETALS & GOLDEN SPARKLES CANVAS
+         ========================================= */
+      const canvas = document.getElementById("petalsCanvas");
+      const ctx = canvas ? canvas.getContext("2d") : null;
+      let cw = window.innerWidth;
+      let ch = window.innerHeight;
+      const particles = [];
+      const petalColors = [
+        "rgba(244, 114, 182, 0.72)",
+        "rgba(253, 164, 175, 0.74)",
+        "rgba(255, 228, 230, 0.68)",
+        "rgba(253, 230, 138, 0.66)"
+      ];
+
+      function resizeCanvas() {
+        if (!canvas) return;
+        cw = canvas.width = window.innerWidth;
+        ch = canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      function createParticle(x, y, burst, forceSparkle) {
+        const isSparkle = forceSparkle || (!burst && Math.random() < 0.36);
+        const angle = Math.random() * Math.PI * 2;
+        const speed = burst ? 1.8 + Math.random() * 4.2 : 0;
+
+        return {
+          type: isSparkle ? "sparkle" : "petal",
+          x: typeof x === "number" ? x : Math.random() * cw,
+          y: typeof y === "number" ? y : -20 - Math.random() * ch * 0.4,
+          size: isSparkle ? 1.5 + Math.random() * 2.2 : 5 + Math.random() * 6,
+          vx: burst ? Math.cos(angle) * speed : (Math.random() - 0.5) * 0.6,
+          vy: burst ? Math.sin(angle) * speed - 1.0 : isSparkle ? 0.35 + Math.random() * 0.65 : 0.6 + Math.random() * 1.05,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.04,
+          sway: Math.random() * Math.PI * 2,
+          swaySpeed: 0.015 + Math.random() * 0.02,
+          twinkle: Math.random() * Math.PI * 2,
+          color: petalColors[Math.floor(Math.random() * petalColors.length)],
+          isBurst: Boolean(burst),
+          life: burst ? 1 : 999
+        };
+      }
+
+      function spawnBurst(x, y, count) {
+        for (let i = 0; i < count; i++) {
+          particles.push(createParticle(x, y, true, i % 4 === 0));
+        }
+      }
+
+      if (ctx) {
+        for (let i = 0; i < 30; i++) {
+          particles.push(createParticle(Math.random() * cw, Math.random() * ch, false, false));
+        }
+
+        document.addEventListener("click", function (e) {
+          if (e.target.closest("button, input, a, #floatingPlayer, #bottomDock, #lightbox")) {
+            return;
+          }
+          spawnBurst(e.clientX, e.clientY, 10);
+        });
+
+        function animateCanvas() {
+          ctx.clearRect(0, 0, cw, ch);
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.sway += p.swaySpeed;
+            p.twinkle += 0.04;
+            p.x += p.vx + Math.sin(p.sway) * (p.type === "sparkle" ? 0.25 : 0.42);
+            p.y += p.vy;
+            p.rot += p.vRot;
+
+            if (p.isBurst) {
+              p.vy += 0.05;
+              p.vx *= 0.98;
+              p.life -= 0.014;
+              if (p.life <= 0) {
+                particles.splice(i, 1);
+                continue;
+              }
+            } else {
+              if (p.y > ch + 25) {
+                if (particles.length > 40) {
+                  particles.splice(i, 1);
+                  continue;
+                }
+                p.y = -20;
+                p.x = Math.random() * cw;
+              }
+              if (p.x > cw + 30) p.x = -20;
+              if (p.x < -30) p.x = cw + 20;
+            }
+
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            if (p.type === "sparkle") {
+              const alpha = p.isBurst ? p.life : 0.35 + 0.55 * Math.abs(Math.sin(p.twinkle));
+              ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+              ctx.fillStyle = "#fde68a";
+              ctx.beginPath();
+              ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.rotate(p.rot);
+              ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+              ctx.fillStyle = p.color;
+              ctx.beginPath();
+              ctx.moveTo(0, -p.size);
+              ctx.bezierCurveTo(p.size * 0.9, -p.size * 0.6, p.size * 0.8, p.size * 0.8, 0, p.size);
+              ctx.bezierCurveTo(-p.size * 0.8, p.size * 0.8, -p.size * 0.9, -p.size * 0.6, 0, -p.size);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+          requestAnimationFrame(animateCanvas);
+        }
+        animateCanvas();
+      }
+
+      /* =========================================
+         3. SEND A FLOWER CYCLING NOTES
+         ========================================= */
+      const sweetNotes = [
+        "“Your random jokes always have me laughing at my phone like an idiot.”",
+        "“Staying up way too late texting you is genuinely my favorite habit.”",
+        "“You turn even the most boring day into a good one in two seconds.”",
+        "“Really glad we met online—you make the distance feel way smaller.”",
+        "“Wishing you good vibes, loud laughs, and all the best things, Cherooh.”"
+      ];
+      let noteIdx = 0;
+      const sweetNoteText = document.getElementById("sweetNoteText");
+      const sendFlowerBtn = document.getElementById("sendFlowerBtn");
+
+      if (sendFlowerBtn && sweetNoteText) {
+        sendFlowerBtn.addEventListener("click", function () {
+          noteIdx = (noteIdx + 1) % sweetNotes.length;
+          sweetNoteText.textContent = sweetNotes[noteIdx];
+          const rect = sendFlowerBtn.getBoundingClientRect();
+          spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
+        });
+      }
+
+      /* =========================================
+         4. OUR MOMENTS TIMELINE
+         ========================================= */
+      const moments = [
+        {
+          tag: "Late Nights",
+          title: "Staying Up Late Talking",
+          desc: "Saying 'I'm going to sleep' and then still texting for another hour about everything and nothing."
+        },
+        {
+          tag: "Inside Joke",
+          title: "The Legendary 'Matakoi'",
+          desc: "The moment you casually cracked a joke and dropped 'matakoi'—instantly our funniest catchphrase."
+        },
+        {
+          tag: "My Bad",
+          title: "The Late Christmas Wish",
+          desc: "Still regretting not wishing you a Merry Christmas earlier—hope this little page makes up for it."
+        },
+        {
+          tag: "Ahead",
+          title: "More Memories to Come",
+          desc: "Looking forward to more laughs, songs, and late-night chats with my favorite person."
+        }
+      ];
+
+      const timelineContainer = document.getElementById("timelineContainer");
+      if (timelineContainer) {
+        moments.forEach(function (m) {
+          const item = document.createElement("div");
+          item.className = "relative rounded-2xl border border-white/15 bg-black/25 p-4";
+
+          const dot = document.createElement("span");
+          dot.className = "absolute -left-[29px] top-5 h-2.5 w-2.5 rounded-full bg-amber-200 shadow-[0_0_10px_#fde68a]";
+
+          const tag = document.createElement("span");
+          tag.className = "text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-200/90";
+          tag.textContent = m.tag;
+
+          const title = document.createElement("h3");
+          title.className = "font-editorial mt-1 text-lg font-semibold text-white";
+          title.textContent = m.title;
+
+          const desc = document.createElement("p");
+          desc.className = "mt-1 text-xs leading-relaxed text-white/80 sm:text-sm";
+          desc.textContent = m.desc;
+
+          item.appendChild(dot);
+          item.appendChild(tag);
+          item.appendChild(title);
+          item.appendChild(desc);
+          timelineContainer.appendChild(item);
+        });
+      }
+
+      /* =========================================
+         5. MY FAV PICS GALLERY & LIGHTBOX
+         ========================================= */
+      const galleryGrid = document.getElementById("galleryGrid");
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImg = document.getElementById("lightboxImg");
+      const lightboxCaption = document.getElementById("lightboxCaption");
+      const lightboxClose = document.getElementById("lightboxClose");
+
+      if (galleryGrid) {
+        GALLERY.forEach(function (photo) {
+          const card = document.createElement("div");
+          card.className = "group relative cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black/30 shadow-lg transition hover:-translate-y-1 hover:border-amber-200/40";
+
+          const img = document.createElement("img");
+          img.src = photo.src;
+          img.alt = photo.caption || "Cherooh";
+          img.className = "aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-105";
+
+          const overlay = document.createElement("div");
+          overlay.className = "absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-4";
+          const cap = document.createElement("p");
+          cap.className = "font-editorial text-base italic text-white";
+          cap.textContent = photo.caption || "Cherooh";
+          overlay.appendChild(cap);
+
+          card.addEventListener("click", function () {
+            if (!lightbox || !lightboxImg || !lightboxCaption) return;
+            lightboxImg.src = photo.src;
+            lightboxCaption.textContent = photo.caption || "";
+            lightbox.classList.remove("hidden");
+            lightbox.classList.add("flex");
+          });
+
+          card.appendChild(img);
+          card.appendChild(overlay);
+          galleryGrid.appendChild(card);
+        });
+      }
+
+      function closeLightbox() {
+        if (!lightbox) return;
+        lightbox.classList.add("hidden");
+        lightbox.classList.remove("flex");
+      }
+      if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
+      if (lightbox) {
+        lightbox.addEventListener("click", function (e) {
+          if (e.target === lightbox) closeLightbox();
+        });
+      }
+
+      /* =========================================
+         6. YOUTUBE + MP3 + SIMULATED MUSIC ENGINE
+         ========================================= */
+      const audioEl = document.getElementById("audioEl");
+      const albumArtBox = document.getElementById("albumArtBox");
+      const trackTitle = document.getElementById("trackTitle");
+      const trackArtist = document.getElementById("trackArtist");
+      const eqBars = document.getElementById("eqBars");
+      const playPauseBtn = document.getElementById("playPauseBtn");
+      const playIcon = document.getElementById("playIcon");
+      const pauseIcon = document.getElementById("pauseIcon");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const shuffleBtn = document.getElementById("shuffleBtn");
+      const repeatBtn = document.getElementById("repeatBtn");
+      const ytDirectLink = document.getElementById("ytDirectLink");
+      const progressScrubber = document.getElementById("progressScrubber");
+      const timeElapsed = document.getElementById("timeElapsed");
+      const timeTotal = document.getElementById("timeTotal");
+
+      let currentIdx = 0;
+      let isPlaying = false;
+      let isShuffle = false;
+      let isRepeat = false;
+      let currentSec = 0;
+      let activeDuration = 217;
+      let tickTimer = null;
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return m + ":" + String(r).padStart(2, "0");
+      }
+
+      function updateProgressUI(sec, total) {
+        const safeTotal = total > 0 ? total : 1;
+        const safeSec = Math.max(0, Math.min(sec, safeTotal));
+        if (progressScrubber) {
+          progressScrubber.max = safeTotal;
+          progressScrubber.value = safeSec;
+          const pct = (safeSec / safeTotal) * 100;
+          progressScrubber.style.background =
+            "linear-gradient(to right, #ffffff " + pct + "%, rgba(255,255,255,0.24) " + pct + "%)";
+        }
+        if (timeElapsed) timeElapsed.textContent = formatTime(safeSec);
+        if (timeTotal) timeTotal.textContent = formatTime(safeTotal);
+      }
+
+      function getCurrentMode(track) {
+        if (extractYouTubeId(track.youtubeUrl)) return "youtube";
+        if (track.audioUrl && track.audioUrl.trim()) return "mp3";
+        return "sim";
+      }
+
+      function loadTrack(idx, autoPlay) {
+        currentIdx = (idx + PLAYLIST.length) % PLAYLIST.length;
+        const track = PLAYLIST[currentIdx];
+        currentSec = 0;
+        activeDuration = track.duration || 210;
+
+        if (trackTitle) trackTitle.textContent = track.title;
+        if (trackArtist) trackArtist.textContent = track.artist;
+        if (albumArtBox) albumArtBox.style.background = track.gradient;
+        if (ytDirectLink && track.youtubeUrl) {
+          ytDirectLink.href = track.youtubeUrl;
+          ytDirectLink.style.display = "flex";
+        } else if (ytDirectLink) {
+          ytDirectLink.style.display = "none";
+        }
+
+        const mode = getCurrentMode(track);
+
+        // Pause inactive engines
+        if (audioEl) {
+          audioEl.pause();
+          if (mode === "mp3") {
+            audioEl.src = track.audioUrl.trim();
+            audioEl.currentTime = 0;
+          } else {
+            audioEl.removeAttribute("src");
+          }
+        }
+
+        if (mode === "youtube") {
+          const ytId = extractYouTubeId(track.youtubeUrl);
+          initOrLoadYouTube(ytId, autoPlay);
+        } else if (ytPlayer && typeof ytPlayer.pauseVideo === "function") {
+          try {
+            ytPlayer.pauseVideo();
+          } catch (e) {}
+        }
+
+        updateProgressUI(0, activeDuration);
+        if (autoPlay) {
+          setPlaying(true);
+        } else {
+          setPlayingUI(false);
+        }
+      }
+
+      function setPlayingUI(playing) {
+        isPlaying = playing;
+        if (playIcon) playIcon.classList.toggle("hidden", isPlaying);
+        if (pauseIcon) pauseIcon.classList.toggle("hidden", !isPlaying);
+        if (eqBars) eqBars.classList.toggle("playing", isPlaying);
+        if (albumArtBox) albumArtBox.classList.toggle("playing", isPlaying);
+      }
+
+      function setPlaying(playing) {
+        const track = PLAYLIST[currentIdx];
+        const mode = getCurrentMode(track);
+        setPlayingUI(playing);
+        clearInterval(tickTimer);
+
+        if (playing) {
+          if (mode === "youtube") {
+            if (ytPlayer && typeof ytPlayer.playVideo === "function") {
+              try { ytPlayer.playVideo(); } catch (e) {}
+            } else {
+              initOrLoadYouTube(extractYouTubeId(track.youtubeUrl), true);
+            }
+            tickTimer = setInterval(function () {
+              if (ytPlayer && typeof ytPlayer.getCurrentTime === "function") {
+                try {
+                  const t = ytPlayer.getCurrentTime();
+                  const d = ytPlayer.getDuration();
+                  if (d > 0) activeDuration = d;
+                  if (!Number.isNaN(t)) {
+                    currentSec = t;
+                    updateProgressUI(currentSec, activeDuration);
+                  }
+                } catch (e) {}
+              }
+            }, 500);
+          } else if (mode === "mp3" && audioEl) {
+            audioEl.play().catch(function () {});
+          } else {
+            // Smooth simulated playback
+            tickTimer = setInterval(function () {
+              currentSec += 1;
+              if (currentSec >= activeDuration) {
+                handleTrackEnd();
+              } else {
+                updateProgressUI(currentSec, activeDuration);
+              }
+            }, 1000);
+          }
+        } else {
+          if (mode === "youtube" && ytPlayer && typeof ytPlayer.pauseVideo === "function") {
+            try { ytPlayer.pauseVideo(); } catch (e) {}
+          } else if (mode === "mp3" && audioEl) {
+            audioEl.pause();
+          }
+        }
+      }
+
+      function handleTrackEnd() {
+        if (isRepeat) {
+          const track = PLAYLIST[currentIdx];
+          const mode = getCurrentMode(track);
+          currentSec = 0;
+          if (mode === "youtube" && ytPlayer && typeof ytPlayer.seekTo === "function") {
+            ytPlayer.seekTo(0, true);
+            ytPlayer.playVideo();
+          } else if (mode === "mp3" && audioEl) {
+            audioEl.currentTime = 0;
+            audioEl.play().catch(function () {});
+          }
+          updateProgressUI(0, activeDuration);
+          return;
+        }
+        nextTrack(true);
+      }
+
+      window.__handleTrackEnd = handleTrackEnd;
+
+      function nextTrack(keepPlaying) {
+        if (isShuffle && PLAYLIST.length > 1) {
+          let next = currentIdx;
+          while (next === currentIdx) {
+            next = Math.floor(Math.random() * PLAYLIST.length);
+          }
+          loadTrack(next, keepPlaying);
+        } else {
+          loadTrack(currentIdx + 1, keepPlaying);
+        }
+      }
+
+      function prevTrack() {
+        if (currentSec > 3) {
+          const track = PLAYLIST[currentIdx];
+          const mode = getCurrentMode(track);
+          currentSec = 0;
+          if (mode === "youtube" && ytPlayer && typeof ytPlayer.seekTo === "function") {
+            ytPlayer.seekTo(0, true);
+          } else if (mode === "mp3" && audioEl) {
+            audioEl.currentTime = 0;
+          }
+          updateProgressUI(0, activeDuration);
+        } else {
+          loadTrack(currentIdx - 1, isPlaying);
+        }
+      }
+
+      if (playPauseBtn) playPauseBtn.addEventListener("click", function () { setPlaying(!isPlaying); });
+      if (nextBtn) nextBtn.addEventListener("click", function () { nextTrack(isPlaying); });
+      if (prevBtn) prevBtn.addEventListener("click", prevTrack);
+
+      if (shuffleBtn) {
+        shuffleBtn.addEventListener("click", function () {
+          isShuffle = !isShuffle;
+          shuffleBtn.classList.toggle("text-amber-200", isShuffle);
+          shuffleBtn.classList.toggle("text-white/55", !isShuffle);
+        });
+      }
+
+      if (repeatBtn) {
+        repeatBtn.addEventListener("click", function () {
+          isRepeat = !isRepeat;
+          repeatBtn.classList.toggle("text-amber-200", isRepeat);
+          repeatBtn.classList.toggle("text-white/55", !isRepeat);
+        });
+      }
+
+      if (progressScrubber) {
+        progressScrubber.addEventListener("input", function () {
+          const val = parseFloat(progressScrubber.value) || 0;
+          const track = PLAYLIST[currentIdx];
+          const mode = getCurrentMode(track);
+          currentSec = val;
+          if (mode === "youtube" && ytPlayer && typeof ytPlayer.seekTo === "function") {
+            ytPlayer.seekTo(val, true);
+          } else if (mode === "mp3" && audioEl) {
+            audioEl.currentTime = val;
+          }
+          updateProgressUI(val, activeDuration);
+        });
+      }
+
+      if (audioEl) {
+        audioEl.addEventListener("timeupdate", function () {
+          const track = PLAYLIST[currentIdx];
+          if (getCurrentMode(track) === "mp3" && !Number.isNaN(audioEl.duration)) {
+            currentSec = audioEl.currentTime;
+            activeDuration = audioEl.duration || activeDuration;
+            updateProgressUI(currentSec, activeDuration);
+          }
+        });
+        audioEl.addEventListener("ended", handleTrackEnd);
+      }
+
+      // Initialize first track cleanly
+      loadTrack(0, false);
+    });
+  </script>
+</body>
+</html>
+```
